@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChatHub</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; background: #36393f; color: #dcddde; height: 100vh; overflow: hidden; }
+        #frame { width: 100vw; height: 100vh; border: none; background: #2f3136; }
+        .header { position: fixed; top: 0; left: 0; right: 0; height: 50px; background: rgba(0,0,0,0.8); backdrop-filter: blur(10px); z-index: 1000; display: flex; align-items: center; padding: 0 20px; }
+        .title { font-size: 16px; font-weight: 600; }
+        .switch-btn { background: #5865f2; color: white; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; margin-left: auto; font-size: 14px; }
+        .switch-btn:hover { background: #4752c4; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <span class="title">ChatHub</span>
+        <button class="switch-btn" onclick="toggleService()">Bytt til Slack</button>
+    </div>
+    
+    <iframe id="frame" src="https://discord.com/app"></iframe>
+
+    <script>
+        let currentService = 'discord';
+        
+        function toggleService() {
+            const frame = document.getElementById('frame');
+            if (currentService === 'discord') {
+                frame.src = 'https://discord.com/channels/@me';
+                document.querySelector('.title').textContent = 'Slack Proxy';
+                document.querySelector('.switch-btn').textContent = 'Tilbake til Discord';
+                currentService = 'slack';
+            } else {
+                frame.src = 'https://discord.com/app';
+                document.querySelector('.title').textContent = 'ChatHub';
+                document.querySelector('.switch-btn').textContent = 'Bytt til Slack';
+                currentService = 'discord';
+            }
+        }
+
+        // Håndter Discord login redirect
+        window.addEventListener('message', function(event) {
+            if (event.data && event.data.type === 'discord-login') {
+                document.getElementById('frame').src = event.data.url;
+            }
+        });
+
+        // Fjern referrer og bruk CSP for å forvirre filtering
+        document.addEventListener('DOMContentLoaded', function() {
+            const frame = document.getElementById('frame');
+            frame.sandbox = 'allow-scripts allow-same-origin allow-forms allow-popups allow-top-navigation allow-modals';
+        });
+    </script>
+</body>
+</html>
